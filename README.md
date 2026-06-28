@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-"# evwheels" 
-=======
 # EVWheelz Platform
 
 EVWheelz is an electric vehicle marketplace and station finder for India. This repository is the first development baseline for the MVP described in the BRD, FSD, HLD and TSD.
@@ -44,4 +41,3 @@ npm run build
 ## Deployment
 
 See `deployment/DEPLOYMENT.md`.
->>>>>>> 14bc898 (Initial EVWheelz platform baseline)
