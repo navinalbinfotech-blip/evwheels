@@ -1,0 +1,308 @@
+⚡
+EVZone Platform
+High Level Document (HLD)
+EVZone — India's Comprehensive EV Marketplace & Station Finder
+Version: 1.0   |   Date: June 2026
+Organization: EVZone Technologies Pvt. Ltd.
+Confidential — Internal Use Only
+1. Executive Summary
+EVZone is a full-stack digital platform designed to become India's most comprehensive marketplace for Electric Vehicles (EVs), accessories, batteries, and charging infrastructure. The platform addresses the fragmented EV information ecosystem in India by consolidating listings for four-wheelers, two-wheelers, e-bikes, batteries, accessories, and EV charging stations into a single, user-friendly web and mobile application.
+Hosted on Hostinger (web infrastructure) with Supabase as the backend database, EVZone will serve consumers, dealers, OEMs, and charging network operators through a scalable, SEO-optimized, and performance-driven architecture.
+1.1 Vision Statement
+To be the go-to digital destination for every EV journey in India — from research and purchase to charging and ownership.
+1.2 Mission
+Simplify EV discovery, comparison, and purchase across all categories
+Map and surface real-time EV charging station availability
+Enable dealers and OEMs to reach targeted EV audiences
+Educate consumers through reviews, guides, and cost-calculators
+2. Business Context
+2.1 Market Opportunity
+India's EV market is projected to reach USD 113.99 billion by 2029. Government incentives (FAME-II, state subsidies), rising fuel costs, and OEM launches are accelerating adoption. Yet no single platform comprehensively covers four-wheelers, two-wheelers, e-bikes, batteries, accessories, AND charging stations in one unified experience.
+Metric
+Value
+Source
+India EV Market Size (2026)
+USD 28 Billion
+NITI Aayog
+Projected EV Sales (FY2030)
+10 Million units/year
+SIAM
+Public Charging Stations (2026)
+12,000+
+MoP India
+EV Search Queries/Month (India)
+45 Million+
+Google Trends
+Target Addressable Users
+50 Million EV-curious Indians
+EVZone Estimate
+2.2 Competitive Landscape
+Platform
+Strength
+Gap EVZone Addresses
+CarDekho Electric
+Four-wheeler listings
+No two-wheelers, e-bikes, accessories, or charging
+CarWale Electric
+Pricing & reviews
+No station locator, no accessories
+ElectricVehicles.in
+News & editorial
+No listing marketplace or transactional layer
+ChargeZone Locator
+Charging map
+No vehicle listings or accessories
+EVZone (Proposed)
+All-in-one platform
+Unified experience across all EV categories
+2.3 Key Stakeholders
+Stakeholder
+Role
+Primary Benefit
+End Consumers
+Search, compare, buy EVs
+One-stop platform for all EV needs
+EV Dealers
+List inventory, generate leads
+Targeted EV audience reach
+OEMs / Brands
+Brand pages, model listings
+Direct-to-consumer presence
+Charging Networks
+Station listings, map presence
+Increased visibility and footfall
+Accessory Retailers
+Product listings and ads
+Targeted EV buyer reach
+Platform Admins
+Content & data management
+Revenue from listings & ads
+3. Platform Scope
+3.1 Core Modules
+Module
+Description
+Priority
+EV Four-Wheelers
+Cars, SUVs — listings, specs, price, comparison, EMI calc
+P0
+EV Two-Wheelers
+Scooters, motorcycles — listings, range, charging time
+P0
+E-Bikes
+Electric bicycles, cargo bikes, throttle/pedal assist types
+P1
+Batteries & Packs
+Replacement packs, portable chargers, specs
+P1
+Accessories
+Chargers, adapters, covers, mounts, safety gear
+P1
+EV Station Finder
+Map-based search, filters, real-time slot availability
+P0
+User Accounts
+Wishlist, comparison, alerts, reviews
+P0
+Dealer Portal
+Inventory management, lead tracking, analytics
+P0
+Admin CMS
+Content, listings, users, ads management
+P0
+EMI & Subsidy Calc
+Loan EMI, state subsidy, TCO calculator
+P1
+EV News & Guides
+Editorial content, SEO-driven blogs
+P2
+Notifications
+Price drops, new launches, charging alerts
+P2
+3.2 Platform Boundaries (Out of Scope for MVP)
+In-platform vehicle purchase / payment gateway integration (Phase 2)
+Real-time slot booking at charging stations (Phase 2)
+Vehicle insurance integration (Phase 3)
+Native iOS / Android apps (Phase 2 — PWA first)
+Auction / pre-owned EV marketplace (Phase 3)
+4. High Level Architecture
+4.1 Technology Stack Overview
+Layer
+Technology
+Hosting / Provider
+Frontend (Web)
+Next.js 14 (React), Tailwind CSS
+Hostinger VPS / Static
+Backend API
+Node.js + Express.js (REST)
+Hostinger VPS (Docker)
+Database
+PostgreSQL via Supabase
+Supabase Cloud (Mumbai region)
+Auth
+Supabase Auth (OAuth + OTP)
+Supabase
+File Storage
+Supabase Storage + Cloudflare CDN
+Supabase + Cloudflare
+Maps & Geolocation
+Google Maps API / Mapbox GL JS
+Google Cloud
+Search
+PostgreSQL Full-Text Search + pgvector
+Supabase
+Email / SMS
+Resend (email), Twilio (SMS OTP)
+SaaS
+Analytics
+Google Analytics 4 + PostHog
+Google / PostHog Cloud
+CI/CD
+GitHub Actions → Hostinger deploy
+GitHub + Hostinger
+SSL / CDN
+Cloudflare (Free plan)
+Cloudflare
+Monitoring
+UptimeRobot + Sentry
+SaaS
+4.2 System Architecture Diagram (Narrative)
+Users → Cloudflare CDN → Next.js Frontend (Hostinger VPS) → Express.js API Layer (Hostinger VPS) → Supabase PostgreSQL (primary data store). Supabase Storage handles media assets. Google Maps API powers the station locator. Supabase Realtime enables live updates for charging station availability. Auth flows through Supabase Auth with JWT tokens passed to the API.
+4.3 Deployment Architecture
+Environment
+Purpose
+Infrastructure
+Development
+Local dev & feature builds
+Developer machines + Supabase local CLI
+Staging
+QA, UAT, pre-release testing
+Hostinger VPS (subdomain: staging.evzone.in)
+Production
+Live platform
+Hostinger KVM VPS 2 + Supabase Pro + Cloudflare
+5. Key Features Summary
+5.1 Consumer-Facing Features
+Advanced multi-filter vehicle search (range, price, brand, body type, charging time)
+Side-by-side vehicle comparison (up to 4 models)
+Interactive map-based EV station finder with filters (connector type, network, availability)
+EMI calculator with GST, subsidy, and insurance estimates
+Verified user reviews and expert ratings
+Wishlist and price-drop alerts
+Range predictor based on driving profile
+5.2 Dealer / OEM Features
+Self-service listing portal with bulk upload (CSV/Excel)
+Lead management dashboard with CRM integration hooks
+Sponsored listing and banner advertising options
+Real-time analytics: impressions, clicks, leads, conversions
+5.3 Charging Network Features
+Station profile pages with photos, amenities, connector types
+Crowd-sourced availability and ratings
+API integration with CHARGE+, Tata Power EV, Ather Grid, ChargeZone networks
+Navigation deep-link to Google Maps / Apple Maps
+6. Revenue Model
+Revenue Stream
+Description
+Model
+Dealer Listing Fees
+Monthly subscription for dealers to list inventory
+SaaS Subscription
+Sponsored Listings
+Premium placement in search results
+CPM / CPC
+Display Advertising
+Banner ads for OEMs, accessories brands
+CPM
+Lead Generation
+Pay-per-lead for dealers and charging networks
+CPA
+Featured Station
+Paid priority listing for charging stations
+Monthly Fee
+Data & Insights
+Market reports for OEMs and investors
+Report Sales
+Affiliate Commerce
+Accessories sold via affiliate partnerships
+Revenue Share
+7. Project Phases & Timeline
+Phase
+Deliverables
+Duration
+Target Date
+Phase 0 — Planning
+BRD, FSD, TSD, UX wireframes, DB schema
+3 weeks
+July 2026
+Phase 1 — MVP
+Four-wheeler & two-wheeler listings, station map, user auth, dealer portal
+10 weeks
+Sep 2026
+Phase 2 — Expansion
+E-bikes, batteries, accessories, EMI calc, PWA
+8 weeks
+Nov 2026
+Phase 3 — Monetization
+Ads platform, sponsored listings, data API, iOS/Android apps
+10 weeks
+Feb 2027
+Phase 4 — Growth
+Pre-owned EVs, insurance, real-time charging slots, AI recommendations
+Ongoing
+Q2 2027
+8. Risk Register
+Risk
+Impact
+Probability
+Mitigation
+Inaccurate charging station data
+High
+Medium
+Partner with networks for API feeds; crowdsourced corrections
+Low dealer adoption
+High
+Medium
+Free trial period; onboarding support team
+Google Maps API cost overrun
+Medium
+Medium
+Implement Mapbox GL JS as primary + Maps only for routing
+Supabase data limits
+Medium
+Low
+Monitor row/storage usage; upgrade plan proactively
+SEO competition from CarDekho
+High
+High
+Long-tail keyword strategy; deep content; structured data
+Data freshness (pricing)
+Medium
+High
+Automated OEM feed ingestion; dealer SLA for updates
+9. Success Metrics (KPIs)
+KPI
+MVP Target (6 months)
+Year 1 Target
+Monthly Active Users
+25,000
+200,000
+Vehicle Listings
+500+
+5,000+
+EV Stations Mapped
+1,000+
+10,000+
+Dealer Registrations
+50
+500
+Avg. Session Duration
+>3 minutes
+>4 minutes
+Organic Search Traffic Share
+40%
+65%
+Lead Conversion Rate
+3%
+5%
+Revenue (Monthly)
+INR 1 Lakh
+INR 15 Lakh

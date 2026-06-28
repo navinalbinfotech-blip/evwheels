@@ -1,0 +1,907 @@
+⚡
+EVZone Platform
+Technical Specification Document (TSD)
+EVZone — System Architecture, Database & API Specification
+Version: 1.0   |   Date: June 2026
+Organization: EVZone Technologies Pvt. Ltd.
+Confidential — Internal Use Only
+1. System Architecture
+1.1 Architecture Overview
+EVZone follows a decoupled, API-first architecture with a Next.js frontend, Node.js REST API backend, and Supabase (PostgreSQL) as the primary data store. The system is containerized using Docker and deployed on Hostinger KVM VPS with Cloudflare as the CDN and WAF layer.
+1.2 Component Architecture
+Component
+Technology
+Version
+Purpose
+Frontend
+Next.js
+14.x (App Router)
+SSR + CSR hybrid; SEO-optimized pages
+Styling
+Tailwind CSS
+3.x
+Utility-first responsive design
+UI Components
+shadcn/ui + Radix UI
+Latest
+Accessible, composable components
+State Management
+Zustand
+4.x
+Global client state (compare, wishlist)
+Data Fetching
+TanStack Query (React Query)
+5.x
+Server state, caching, invalidation
+Maps
+Mapbox GL JS / Google Maps JS
+3.x / 3.x
+Interactive EV station map
+API Backend
+Node.js + Express.js
+20 LTS / 4.x
+REST API server
+ORM
+Prisma
+5.x
+Type-safe DB access; migrations
+Database
+PostgreSQL (via Supabase)
+15.x
+Primary data store
+Auth
+Supabase Auth
+Latest
+JWT-based auth with OAuth providers
+File Storage
+Supabase Storage
+Latest
+Vehicle/station images
+Search
+PostgreSQL FTS + pg_trgm
+Native
+Full-text and fuzzy vehicle search
+Email
+Resend
+v1
+Transactional emails
+SMS
+Twilio
+Latest
+OTP delivery
+Payments
+Razorpay
+v1
+Dealer subscription billing
+Containerization
+Docker + Docker Compose
+24.x
+App packaging
+Reverse Proxy
+Nginx
+1.25
+Load balancing, SSL termination
+Process Manager
+PM2
+5.x
+Node.js process management
+CDN / WAF
+Cloudflare
+Free/Pro
+Global CDN, DDoS protection
+Monitoring
+Sentry + UptimeRobot
+Latest
+Error tracking + uptime
+2. Hosting & Infrastructure
+2.1 Hostinger Configuration
+Environment
+Plan
+Specs
+Use
+Production
+Hostinger KVM 2
+2 vCPU, 8GB RAM, 100GB NVMe, 8TB BW
+Next.js + API + Nginx
+Staging
+Hostinger KVM 1
+1 vCPU, 4GB RAM, 50GB NVMe, 4TB BW
+Pre-release testing
+OS
+Ubuntu 22.04 LTS
+—
+Base OS for all VPS
+2.2 Nginx Configuration Overview
+Nginx serves as the reverse proxy on port 80/443. SSL certificates managed via Cloudflare Origin CA. Configuration: HTTP/2 enabled, Gzip + Brotli compression, static asset caching (1 year), upstream to Next.js (port 3000) and Express API (port 4000).
+2.3 Supabase Configuration
+Config
+Value
+Plan
+Supabase Pro (USD 25/month)
+Region
+ap-south-1 (Mumbai) — lowest latency for India
+Database
+PostgreSQL 15 with extensions: pgcrypto, pg_trgm, postgis, pgvector, uuid-ossp
+Row Level Security (RLS)
+Enabled on all tables; policies per user role
+Realtime
+Enabled for: station_availability, notifications tables
+Storage Buckets
+vehicle-images (public), station-images (public), user-avatars (private), documents (private)
+Connection Pooling
+Supavisor — transaction mode, pool size 15
+Backups
+Daily automated (7-day retention) + PITR enabled
+Max DB Size
+8GB (Pro plan); upgrade to Team at 80% threshold
+3. Database Schema
+3.1 Entity Relationship Overview
+Core entities and their relationships: Users ←→ Wishlists ←→ Vehicles. Dealers → Vehicle Listings. Vehicles ←→ Reviews. Stations ←→ Connectors ←→ Availability. Categories ←→ Accessories. All entities use UUID primary keys.
+3.2 Core Tables
+3.2.1 users
+Column
+Type
+Constraints
+Description
+id
+UUID
+PK, DEFAULT uuid_generate_v4()
+Supabase Auth user ID
+mobile
+VARCHAR(15)
+UNIQUE, NOT NULL
+Verified mobile number
+email
+VARCHAR(255)
+UNIQUE
+Optional email
+full_name
+VARCHAR(100)
+NOT NULL
+Display name
+city_id
+UUID
+FK → cities.id
+User city
+role
+ENUM
+NOT NULL, DEFAULT 'consumer'
+consumer | dealer | admin
+avatar_url
+TEXT
+Supabase Storage path
+is_active
+BOOLEAN
+DEFAULT TRUE
+Account status
+created_at
+TIMESTAMPTZ
+DEFAULT NOW()
+Registration time
+updated_at
+TIMESTAMPTZ
+DEFAULT NOW()
+Last update
+3.2.2 vehicle_brands
+Column
+Type
+Constraints
+Description
+id
+UUID
+PK
+Brand ID
+name
+VARCHAR(100)
+UNIQUE NOT NULL
+Brand name (e.g., Tata, Ather)
+slug
+VARCHAR(120)
+UNIQUE NOT NULL
+URL slug
+logo_url
+TEXT
+Brand logo
+country_of_origin
+VARCHAR(50)
+Country
+website
+VARCHAR(255)
+Official website URL
+is_active
+BOOLEAN
+DEFAULT TRUE
+3.2.3 vehicles
+Column
+Type
+Constraints
+Description
+id
+UUID
+PK
+brand_id
+UUID
+FK → vehicle_brands.id NOT NULL
+model_name
+VARCHAR(100)
+NOT NULL
+e.g., Nexon EV
+variant_name
+VARCHAR(100)
+e.g., Long Range AWD
+slug
+VARCHAR(200)
+UNIQUE NOT NULL
+SEO URL slug
+category
+ENUM
+NOT NULL
+car | suv | hatchback | scooter | motorcycle | ebike
+status
+ENUM
+DEFAULT 'draft'
+draft | pending | published | archived
+ex_showroom_price
+NUMERIC(12,2)
+NOT NULL
+INR price
+battery_kwh
+NUMERIC(5,2)
+Battery capacity
+range_arai_km
+INTEGER
+ARAI certified range
+range_realworld_km
+INTEGER
+Estimated real-world range
+top_speed_kmph
+INTEGER
+motor_power_kw
+NUMERIC(6,2)
+motor_torque_nm
+NUMERIC(6,2)
+ac_charge_time_min
+INTEGER
+AC full charge (minutes)
+dc_charge_time_min
+INTEGER
+DC 10-80% (minutes)
+connector_type
+VARCHAR(50)[]
+Array of connector types
+seating_capacity
+INTEGER
+drive_type
+VARCHAR(10)
+FWD | RWD | AWD
+colors
+JSONB
+[{name, hex_code, image_url}]
+features
+JSONB
+Feature flags object
+images
+TEXT[]
+Array of Supabase Storage URLs
+fame_subsidy
+NUMERIC(10,2)
+DEFAULT 0
+Central subsidy amount INR
+meta_title
+VARCHAR(160)
+SEO meta title
+meta_description
+VARCHAR(320)
+SEO meta description
+launch_date
+DATE
+Expected / actual launch
+dealer_id
+UUID
+FK → dealers.id
+Submitting dealer (nullable for OEM)
+created_at
+TIMESTAMPTZ
+DEFAULT NOW()
+updated_at
+TIMESTAMPTZ
+DEFAULT NOW()
+search_vector
+TSVECTOR
+Generated column
+Full-text search index
+3.2.4 ev_stations
+Column
+Type
+Constraints
+Description
+id
+UUID
+PK
+name
+VARCHAR(200)
+NOT NULL
+Station name
+slug
+VARCHAR(220)
+UNIQUE NOT NULL
+cpo_id
+UUID
+FK → charge_networks.id
+Charging network operator
+address
+TEXT
+NOT NULL
+Full address
+city_id
+UUID
+FK → cities.id NOT NULL
+latitude
+NUMERIC(10,8)
+NOT NULL
+longitude
+NUMERIC(11,8)
+NOT NULL
+location
+GEOGRAPHY(POINT,4326)
+Generated
+PostGIS point for geo queries
+operating_hours
+JSONB
+{mon_fri: "06:00-23:00", sat_sun: "24/7"}
+is_24x7
+BOOLEAN
+DEFAULT FALSE
+amenities
+TEXT[]
+café | parking | restroom | wifi | restaurant
+photos
+TEXT[]
+Storage URLs
+status
+ENUM
+DEFAULT 'active'
+active | inactive | under_maintenance | closed
+is_verified
+BOOLEAN
+DEFAULT FALSE
+Admin verified
+avg_rating
+NUMERIC(3,2)
+Computed from reviews
+review_count
+INTEGER
+DEFAULT 0
+created_at
+TIMESTAMPTZ
+DEFAULT NOW()
+3.2.5 station_connectors
+Column
+Type
+Constraints
+Description
+id
+UUID
+PK
+station_id
+UUID
+FK → ev_stations.id NOT NULL
+connector_type
+ENUM
+NOT NULL
+CCS2 | CHAdeMO | Type2 | GB-T | Bharat-AC | Bharat-DC | Type1
+max_power_kw
+NUMERIC(6,2)
+NOT NULL
+total_count
+INTEGER
+NOT NULL
+available_count
+INTEGER
+DEFAULT NULL
+NULL if no realtime data
+tariff_type
+ENUM
+per_unit | per_min | flat | free
+tariff_amount
+NUMERIC(8,2)
+INR per unit/min
+last_updated
+TIMESTAMPTZ
+Last availability sync
+3.2.6 Additional Tables (Summary)
+Table
+Key Columns
+Purpose
+dealers
+id, user_id, business_name, gst_number, plan, is_verified
+Dealer accounts
+reviews
+id, vehicle_id, user_id, rating, title, body, helpful_count, status
+Vehicle reviews
+station_reviews
+id, station_id, user_id, rating, body, ev_model_used
+Station reviews
+wishlists
+id, user_id, vehicle_id, created_at
+User saved vehicles
+leads
+id, vehicle_id, dealer_id, user_name, mobile, email, message, source_url, status
+Dealer leads
+accessories
+id, category, brand, name, slug, price, specs_json, affiliate_url, images
+Accessory listings
+cities
+id, name, state, country, latitude, longitude, slug
+City master data
+charge_networks
+id, name, slug, logo_url, website, api_endpoint
+CPO/network master
+ads
+id, campaign_name, advertiser_id, type, placement, start_date, end_date, budget, cpm, status
+Ad campaigns
+notifications
+id, user_id, type, title, body, is_read, created_at
+In-app notifications
+subscriptions
+id, dealer_id, plan, amount, start_date, end_date, razorpay_sub_id, status
+Dealer plans
+reports
+id, station_id, reporter_id, type, description, status, resolved_at
+Crowd reports
+4. API Specification
+4.1 API Design Principles
+REST architecture with JSON request/response bodies
+Base URL: https://api.evzone.in/v1
+Authentication: Bearer JWT token in Authorization header
+Rate limiting: 100 req/min (unauthenticated), 500 req/min (authenticated), 2000 req/min (dealer)
+All timestamps in ISO 8601 UTC format
+Pagination: cursor-based with limit/offset fallback; default page size 20, max 100
+Error format: { "error": { "code": "VEHICLE_NOT_FOUND", "message": "...", "details": {} } }
+4.2 Vehicle Endpoints
+Method
+Endpoint
+Auth
+Description
+GET
+/vehicles
+None
+List/search vehicles with filters
+GET
+/vehicles/:slug
+None
+Get vehicle detail by slug
+GET
+/vehicles/compare
+None
+Compare up to 4 vehicles (?slugs=a,b,c)
+GET
+/vehicles/brands
+None
+List all active brands with vehicle count
+GET
+/vehicles/:slug/similar
+None
+Get similar vehicles
+POST
+/vehicles
+Dealer/Admin
+Create new vehicle listing
+PUT
+/vehicles/:id
+Dealer/Admin
+Update vehicle listing
+DELETE
+/vehicles/:id
+Admin
+Archive vehicle listing
+POST
+/vehicles/bulk-upload
+Dealer
+Bulk upload via CSV
+GET
+/vehicles/:slug/emi
+None
+Calculate EMI (?price&down&tenure&rate)
+4.3 Station Endpoints
+Method
+Endpoint
+Auth
+Description
+GET
+/stations
+None
+List stations with geo filter (?lat&lng&radius)
+GET
+/stations/map
+None
+Lightweight station markers for map rendering
+GET
+/stations/:slug
+None
+Station detail page data
+GET
+/stations/city/:city-slug
+None
+All stations in a city
+POST
+/stations
+Admin/CPO
+Add new station
+PUT
+/stations/:id
+Admin/CPO
+Update station details
+PUT
+/stations/:id/availability
+CPO/System
+Update connector availability
+POST
+/stations/:id/checkin
+User
+Crowd-sourced availability check-in
+POST
+/stations/:id/report
+User
+Report station issue
+4.4 User Endpoints
+Method
+Endpoint
+Auth
+Description
+POST
+/auth/otp/request
+None
+Request OTP to mobile
+POST
+/auth/otp/verify
+None
+Verify OTP and get JWT
+POST
+/auth/google
+None
+Google OAuth token exchange
+POST
+/auth/refresh
+None
+Refresh access token
+GET
+/users/me
+User
+Get own profile
+PUT
+/users/me
+User
+Update profile
+GET
+/users/me/wishlist
+User
+Get wishlist
+POST
+/users/me/wishlist/:vehicleId
+User
+Add to wishlist
+DELETE
+/users/me/wishlist/:vehicleId
+User
+Remove from wishlist
+GET
+/users/me/notifications
+User
+Get notifications
+4.5 Sample API Response: GET /vehicles/:slug
+The vehicle detail endpoint returns a comprehensive JSON object including: id, slug, brand (name, logo), model, variant, category, status, pricing (ex_showroom, estimated_on_road, fame_subsidy, state_subsidies array), battery (kwh, chemistry, warranty), performance (range_arai, range_realworld, top_speed, motor_kw, torque_nm), charging (ac_time_min, dc_time_min, connector_types, onboard_charger_kw), dimensions (length, width, height, wheelbase, ground_clearance, boot_litres, weight_kg), safety (ncap_stars, airbags, abs, features array), tech (infotainment_inches, connectivity array, ota_updates), colors array, images array, variants array (with price deltas), dealer info (if applicable), avg_rating, review_count, meta (title, description, structured_data JSON-LD).
+5. Security Architecture
+5.1 Authentication & Authorization
+Mechanism
+Implementation
+Details
+JWT Access Token
+Supabase Auth
+RS256 signed, 15-minute expiry
+Refresh Token
+Supabase Auth
+HTTP-only cookie, 30-day expiry, rotation on use
+OTP
+Twilio Verify
+6-digit, 5-min expiry, 3 attempt limit then 15-min lock
+OAuth
+Supabase + Google
+Redirect flow; state parameter CSRF protection
+API Keys (Dealers)
+Custom
+SHA-256 hashed in DB; key prefix shown in portal
+Row Level Security
+PostgreSQL RLS
+All tables; policies enforced at DB layer
+Role-Based Access
+Middleware + RLS
+consumer | dealer | admin | cpo roles
+5.2 Security Controls
+HTTPS enforced via Cloudflare; HSTS with 1-year max-age
+CORS: whitelist evzone.in and staging.evzone.in only
+Helmet.js: CSP, X-Frame-Options, X-Content-Type-Options headers
+SQL Injection: prevented by Prisma parameterized queries
+XSS: Next.js automatic output escaping; CSP header
+File Upload: MIME type validation, malware scan (ClamAV), 5MB limit
+Rate limiting: express-rate-limit per IP and per user
+Secrets: stored in environment variables; never committed to Git
+Dependency scanning: Dependabot + npm audit in CI pipeline
+6. Performance Architecture
+6.1 Caching Strategy
+Layer
+Technology
+TTL
+Cached Data
+CDN
+Cloudflare
+24 hours
+Static assets (JS, CSS, images)
+Page Cache
+Next.js ISR
+5 min (vehicles), 1 min (stations)
+SSR-generated HTML pages
+API Cache
+in-memory (node-cache)
+30s (stations), 5min (brands)
+Frequently read API responses
+DB Query Cache
+PostgreSQL shared_buffers
+Memory-based
+Hot query results
+Search Cache
+Redis (optional Phase 2)
+60s
+Autocomplete results, top searches
+6.2 Database Performance
+Indexes: vehicles(status, category), vehicles(slug), vehicles USING GIN(search_vector), ev_stations USING GIST(location), station_connectors(station_id, connector_type)
+Connection pooling via Supavisor (transaction mode)
+Query optimization: EXPLAIN ANALYZE run on all queries returning >1000 rows
+Pagination: keyset/cursor-based for listing pages (avoids OFFSET performance cliff)
+Computed columns: avg_rating, review_count updated via DB triggers (not computed per request)
+6.3 Frontend Performance
+Image optimization: Next.js Image component with WebP conversion, lazy loading, srcset
+Code splitting: route-based + component lazy loading
+Third-party scripts: Maps loaded only on station finder pages; analytics deferred
+Font: self-hosted Google Font subset (WOFF2 only, Latin + Devanagari)
+Target: Lighthouse Performance score >90 desktop, >80 mobile
+7. CI/CD Pipeline
+7.1 Pipeline Definition
+Stage
+Trigger
+Steps
+Duration Target
+Lint & Type Check
+Every push
+ESLint, TypeScript tsc, Prettier check
+<2 min
+Unit Tests
+Every push
+Jest + React Testing Library
+<5 min
+Build
+PR to main
+next build + API build
+<8 min
+Integration Tests
+PR to main
+Supertest API tests against Supabase staging
+<10 min
+E2E Tests
+PR to main
+Playwright: search, compare, map, auth flows
+<15 min
+Security Scan
+PR to main
+npm audit + Snyk
+<3 min
+Deploy Staging
+Merge to main
+Docker build → push → deploy to staging VPS
+<10 min
+Deploy Production
+Git tag (vX.X.X)
+Same as staging but prod + Cloudflare cache purge
+<10 min
+7.2 Environment Variables (Required)
+Variable
+Used By
+Description
+SUPABASE_URL
+API, Frontend
+Supabase project URL
+SUPABASE_ANON_KEY
+Frontend
+Public anon key for client-side auth
+SUPABASE_SERVICE_KEY
+API only
+Service role key (never exposed to client)
+DATABASE_URL
+API (Prisma)
+PostgreSQL connection string via Supavisor
+NEXT_PUBLIC_GOOGLE_MAPS_KEY
+Frontend
+Maps API key (restricted to domain)
+TWILIO_ACCOUNT_SID
+API
+Twilio account credentials
+TWILIO_AUTH_TOKEN
+API
+Twilio auth token
+RESEND_API_KEY
+API
+Email service key
+RAZORPAY_KEY_ID
+API + Frontend
+Payment gateway public key
+RAZORPAY_KEY_SECRET
+API only
+Payment gateway secret
+JWT_SECRET
+API
+Additional JWT signing secret
+CLOUDFLARE_ZONE_ID
+CI/CD
+For cache purge after deploy
+SENTRY_DSN
+API + Frontend
+Error tracking endpoint
+8. Third-Party Integrations
+Service
+Provider
+Purpose
+Integration Method
+Maps & Geocoding
+Google Maps Platform
+Station map, address geocoding, directions
+JS SDK + REST API
+SMS OTP
+Twilio Verify
+Mobile number verification
+REST API
+Email
+Resend
+Transactional emails
+REST API + React Email templates
+Payments
+Razorpay
+Dealer subscription billing
+JS SDK + Webhooks
+Auth (Social)
+Google OAuth 2.0
+Social login
+Supabase Auth provider
+Error Tracking
+Sentry
+Runtime error capture
+SDK (@sentry/nextjs, @sentry/node)
+Analytics
+Google Analytics 4
+User behavior, conversion tracking
+gtag.js (deferred)
+Product Analytics
+PostHog
+Feature flags, funnel analysis
+SDK (self-hosted option)
+CDN / WAF / DNS
+Cloudflare
+Performance, security, DNS
+NS delegation
+EV Network APIs
+ChargeZone, Ather Grid, CHARGE+
+Station availability feeds
+REST API (Phase 2)
+OEM Data Feeds
+Tata, MG, Ola Electric
+Spec and price updates
+Webhooks / CSV feed (Phase 2)
+9. Data Management & Compliance
+9.1 Data Retention Policy
+Data Type
+Retention Period
+Deletion Method
+User accounts (active)
+Indefinite
+User-initiated deletion
+User accounts (inactive >2 years)
+2 years after last activity
+Automated anonymization
+Lead contact data
+12 months
+Automated deletion after 12 months
+Vehicle listings (archived)
+90 days
+Soft delete → hard delete after 90 days
+Access logs
+90 days
+Log rotation
+Payment records
+7 years
+Compliance with Income Tax Act India
+Error logs (Sentry)
+30 days
+Sentry auto-purge
+Analytics events
+26 months (GA4 default)
+GA4 auto-expiry
+9.2 DPDP Act 2023 Compliance (India)
+Consent banner on first visit; granular consent per data category
+Data Principal (user) rights: Access, Correction, Erasure — self-service in profile settings
+Data Fiduciary notice: Privacy policy in plain language (Hindi + English)
+Children's data: No users under 18; age gate on registration
+Data breach notification: CERT-In notification within 72 hours
+Data Processing Agreement signed with Supabase, Twilio, Resend, Razorpay
+10. Testing Strategy
+Test Type
+Coverage Target
+Tools
+Scope
+Unit Tests
+>70% code coverage
+Jest, React Testing Library
+Utility functions, API controllers, DB queries
+Integration Tests
+All API endpoints
+Supertest + test Supabase DB
+Full API request/response cycle
+E2E Tests
+Critical user journeys
+Playwright
+Search, compare, map, auth, dealer listing, lead submit
+Performance Tests
+P95 <300ms API
+Artillery / k6
+Load test with 500 concurrent users
+Accessibility Tests
+WCAG 2.1 AA
+axe-core, Lighthouse
+All primary pages
+SEO Tests
+All listing pages
+Lighthouse, custom checks
+Meta tags, structured data, canonical URLs
+Security Tests
+OWASP Top 10
+OWASP ZAP, manual pentest
+Pre-launch security assessment
+Cross-browser
+Modern browsers
+BrowserStack / Playwright
+Chrome, Safari, Firefox, Samsung Internet
+Mobile Responsive
+iOS + Android
+Chrome DevTools, BrowserStack
+All pages at 375px, 768px, 1280px
+11. Monitoring & Alerting
+What
+Tool
+Alert Threshold
+Alert Channel
+Uptime
+UptimeRobot (1min interval)
+Any downtime >1 min
+SMS + Email + Slack
+Error Rate
+Sentry
+>50 errors/5min or new critical issue
+Slack #alerts
+API Response Time
+Sentry Performance
+P95 >1s for any endpoint
+Slack #alerts
+DB Connections
+Supabase Dashboard
+>80% of pool used
+Email
+Storage Usage
+Supabase Dashboard
+>80% of plan quota
+Email
+Failed Payments
+Razorpay Webhooks
+Any failed subscription renewal
+Email + Slack
+Core Web Vitals
+GA4 + CrUX
+LCP >4s on any page
+Weekly report

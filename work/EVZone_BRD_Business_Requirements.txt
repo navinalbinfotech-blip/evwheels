@@ -1,0 +1,323 @@
+⚡
+EVZone Platform
+Business Requirements Document (BRD)
+EVZone — EV Marketplace & Station Finder Platform
+Version: 1.0   |   Date: June 2026
+Organization: EVZone Technologies Pvt. Ltd.
+Confidential — Internal Use Only
+1. Introduction
+1.1 Purpose
+This Business Requirements Document (BRD) defines the business needs, objectives, and requirements for the EVZone platform. It serves as the primary agreement between business stakeholders and the product/engineering team on what the platform must deliver.
+1.2 Scope
+EVZone will be a web-first platform (Progressive Web App) covering EV listings (four-wheelers, two-wheelers, e-bikes), batteries, accessories, and an EV charging station finder with map integration. The platform will serve B2C consumers and B2B dealers/OEMs.
+1.3 Definitions
+Term
+Definition
+EV
+Electric Vehicle — any vehicle powered wholly or partially by electricity
+OEM
+Original Equipment Manufacturer (e.g., Tata Motors, Ather, Ola Electric)
+CPO
+Charge Point Operator (e.g., ChargeZone, Tata Power EV, Ather Grid)
+TCO
+Total Cost of Ownership — purchase + fuel + maintenance over vehicle lifetime
+OCPP
+Open Charge Point Protocol — standard for EV charger communication
+BEV
+Battery Electric Vehicle (100% electric)
+PHEV
+Plug-in Hybrid Electric Vehicle
+SOC
+State of Charge — current battery level as a percentage
+PWA
+Progressive Web App — web app installable like a native app
+2. Business Objectives
+Ref
+Business Objective
+Priority
+Measurable Outcome
+BO-01
+Create comprehensive EV vehicle listing database
+Critical
+Min 500 listings at launch
+BO-02
+Enable consumers to find nearby EV charging stations
+Critical
+Map 1,000+ stations at launch
+BO-03
+Generate revenue through dealer subscriptions
+High
+INR 1L/month by month 6
+BO-04
+Build SEO-driven organic traffic
+High
+25,000 MAU within 6 months
+BO-05
+Provide accurate, updated vehicle specs and pricing
+Critical
+<5% data error rate
+BO-06
+Monetize through targeted advertising
+Medium
+3 OEM advertisers by Q1
+BO-07
+Facilitate dealer lead generation
+High
+500+ leads/month by month 4
+BO-08
+Support EV ecosystem stakeholders comprehensively
+Medium
+Accessories + batteries live by Phase 2
+3. Stakeholder Requirements
+3.1 Consumer Requirements
+Req ID
+Requirement
+Priority
+Acceptance Criteria
+CR-01
+Search EVs by type, brand, price range, range (km)
+Must Have
+Filters return relevant results in <1s
+CR-02
+Compare up to 4 EVs side-by-side with full specs
+Must Have
+All spec parameters shown in comparison table
+CR-03
+View detailed vehicle page with specs, images, price, EMI
+Must Have
+Page loads in <2s; EMI auto-calculates
+CR-04
+Find nearest EV charging station on interactive map
+Must Have
+Map loads within 3s; shows stations within 50km radius
+CR-05
+Filter stations by connector type, network, availability
+Must Have
+At least 6 filter options functional
+CR-06
+Read and write verified vehicle reviews
+Should Have
+Review posted after email verification
+CR-07
+Calculate EMI and total subsidy for a vehicle
+Should Have
+Calculator outputs EMI within 1s
+CR-08
+Add vehicles to wishlist and receive price alerts
+Should Have
+Email alert within 24h of price change
+CR-09
+Browse accessories and batteries with spec sheets
+Could Have
+Min 100 product listings at Phase 2 launch
+CR-10
+Register/login with mobile OTP or Google OAuth
+Must Have
+OTP received within 30s; login <3 clicks
+3.2 Dealer / OEM Requirements
+Req ID
+Requirement
+Priority
+Acceptance Criteria
+DR-01
+Self-register and create a dealer profile
+Must Have
+Registration to live profile in <30 min
+DR-02
+Add, edit, delete vehicle listings with images
+Must Have
+Listing goes live within 15 min of submission
+DR-03
+Bulk upload listings via CSV/Excel template
+Should Have
+Upload 50 listings in <5 min with validation
+DR-04
+View lead notifications with consumer contact details
+Must Have
+Lead visible in dashboard + email within 5 min
+DR-05
+Access analytics dashboard (impressions, clicks, leads)
+Should Have
+Real-time data with max 1-hour lag
+DR-06
+Manage subscription plan and billing
+Must Have
+Self-service upgrade/downgrade in portal
+DR-07
+Create and manage sponsored listing campaigns
+Could Have
+Campaign live within 24h of approval
+3.3 Charging Network / CPO Requirements
+Req ID
+Requirement
+Priority
+Acceptance Criteria
+CPO-01
+List charging stations with location, connector types, fees
+Must Have
+Station visible on map within 1 hour of submission
+CPO-02
+Update station availability and operational status
+Should Have
+Status update reflected in <15 min via API or portal
+CPO-03
+Display station photos, amenities (cafe, parking, etc.)
+Should Have
+Up to 10 photos per station
+CPO-04
+Receive user ratings and respond to reviews
+Should Have
+Response visible within 1h of submission
+CPO-05
+Integration with OCPP-compliant station management systems
+Could Have
+Phase 2 API integration spec defined
+3.4 Admin Requirements
+Req ID
+Requirement
+Priority
+Acceptance Criteria
+AR-01
+Manage all listings (approve, reject, edit, remove)
+Must Have
+Action logged with timestamp and admin ID
+AR-02
+Manage user accounts (view, suspend, verify)
+Must Have
+Suspension takes effect within 1 min
+AR-03
+Manage and schedule editorial content (news, guides)
+Should Have
+Content schedulable up to 30 days ahead
+AR-04
+View platform analytics and revenue reports
+Must Have
+Downloadable CSV report; daily refresh
+AR-05
+Manage dealer subscriptions and invoices
+Must Have
+Invoice auto-generated on renewal
+AR-06
+Configure and launch ad campaigns
+Should Have
+Campaign metrics visible in real-time
+4. Functional Requirements Summary
+4.1 Module: Vehicle Listings
+Support listing categories: 4-wheeler (Car/SUV/Van), 2-wheeler (Scooter/Motorcycle), E-Bike
+Each listing must contain: Brand, Model, Variant, Price (ex-showroom + on-road), Range (ARAI/real-world), Battery Capacity (kWh), Charging Time (fast/slow), Images (min 5), Colors, Features, Safety Ratings
+Listing status workflow: Draft → Pending Review → Published → Archived
+SEO-friendly URL slugs auto-generated from make + model + variant
+Structured data (JSON-LD) for Google rich results
+4.2 Module: EV Station Finder
+Map must show stations within configurable radius (5km to 100km)
+Station data points: Name, Address, GPS coordinates, Connector types (CCS2, CHAdeMO, Type-2, GB/T, Bharat AC-001, Bharat DC-001), Max power (kW), Number of points, Operating hours, Tariff, Network operator, Photos
+Filters: Connector type, Minimum power (kW), Network, Open now, Availability status
+User can get directions (Google Maps / Waze deep link)
+Crowd-sourced check-ins and availability confirmations
+4.3 Module: Accessories & Batteries
+Products categorized as: Home Chargers, Portable Chargers, Adapters, Batteries/Packs, Safety Gear, Vehicle Covers, Mounts/Holders
+Product attributes: Brand, Compatibility, Specifications, Price, Seller, Images
+Affiliate / external buy links with UTM tracking
+4.4 Module: User Accounts
+Registration via: Mobile OTP (Twilio), Email + Password, Google OAuth 2.0
+Profile: Name, Email, Phone, City, Preferred EV type, Saved vehicles, Comparison history
+Wishlists with share functionality
+Email and in-app notification preferences
+5. Non-Functional Requirements
+NFR ID
+Category
+Requirement
+NFR-01
+Performance
+Core Web Vitals: LCP <2.5s, FID <100ms, CLS <0.1 on mobile
+NFR-02
+Performance
+API response time <300ms for 95th percentile under normal load
+NFR-03
+Scalability
+Platform must support 10,000 concurrent users without degradation
+NFR-04
+Availability
+99.5% uptime SLA for production environment
+NFR-05
+Security
+OWASP Top 10 compliance; penetration testing before launch
+NFR-06
+Security
+All data at rest and in transit encrypted (AES-256 / TLS 1.3)
+NFR-07
+Privacy
+DPDP Act 2023 (India) compliance; consent management
+NFR-08
+SEO
+Server-side rendering (SSR) for all listing and content pages
+NFR-09
+Accessibility
+WCAG 2.1 Level AA compliance
+NFR-10
+Mobile
+Fully responsive; Lighthouse mobile score >85
+NFR-11
+Maintainability
+Code coverage >70%; all APIs documented in Swagger/OpenAPI 3.0
+NFR-12
+Data Integrity
+Database backups every 24h; PITR enabled on Supabase
+6. Business Rules
+Rule ID
+Rule Description
+BR-01
+A dealer must verify their business GST number before listings go live
+BR-02
+Vehicle prices must be ex-showroom; on-road price can be estimated but must be flagged
+BR-03
+Range values must cite source (ARAI, IDC, or Real-world); uncited ranges not published
+BR-04
+User reviews require mobile/email verification to prevent spam
+BR-05
+A free dealer account may list max 5 vehicles; paid plans have higher limits
+BR-06
+Charging station listings require at minimum: name, GPS location, one connector type
+BR-07
+EV stations reported as permanently closed are moved to 'Inactive' after 3 user reports
+BR-08
+Ads must not appear on safety-critical pages (emergency charging info, error pages)
+BR-09
+All phone numbers shared with dealers are masked until user explicitly requests contact
+BR-10
+Price drop alerts trigger when vehicle price falls by more than 2% or INR 5,000
+7. Assumptions & Constraints
+7.1 Assumptions
+OEMs and dealers will supply accurate data; platform will not independently verify all specs
+Google Maps API will be used for geocoding and map display (budget allocated)
+Supabase Pro tier will be sufficient for Phase 1 and Phase 2 load
+Charging station data will initially be manually curated, then augmented by API feeds
+All financial transactions (dealer subscriptions) handled via Razorpay/Stripe integration
+7.2 Constraints
+Platform must be hosted exclusively on Hostinger infrastructure (web/API servers)
+Database must use Supabase (PostgreSQL-based)
+MVP launch budget: INR 15 Lakhs
+MVP team: 1 Product Manager, 2 Full-stack Developers, 1 UI/UX Designer, 1 QA
+GDPR compliance not required at MVP (no EU users targeted initially)
+No real-time EV charging slot reservation in Phase 1
+8. Approval & Sign-Off
+Role
+Name
+Signature
+Date
+Product Owner
+___________________
+___________________
+_____ / _____ / 2026
+Business Sponsor
+___________________
+___________________
+_____ / _____ / 2026
+Engineering Lead
+___________________
+___________________
+_____ / _____ / 2026
+QA Lead
+___________________
+___________________
+_____ / _____ / 2026

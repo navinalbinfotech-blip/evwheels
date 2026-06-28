@@ -1,0 +1,521 @@
+⚡
+EVZone Platform
+Functional Specification Document (FSD)
+EVZone — Detailed Functional Design Specification
+Version: 1.0   |   Date: June 2026
+Organization: EVZone Technologies Pvt. Ltd.
+Confidential — Internal Use Only
+1. Introduction
+1.1 Purpose
+This Functional Specification Document (FSD) provides detailed functional design for each module of the EVZone platform. It is the primary reference for frontend and backend engineers, UI/UX designers, and QA engineers to implement and validate platform functionality.
+1.2 Document Structure
+Each section covers one platform module and includes: module overview, user stories, screen/flow specifications, API endpoint definitions, data validations, and edge case handling.
+2. Module 1: Vehicle Listings (Four-Wheelers & Two-Wheelers)
+2.1 Module Overview
+The vehicle listings module is the core of EVZone. It enables browsing, searching, filtering, and comparing electric vehicles across categories.
+2.2 User Stories
+US ID
+As a...
+I want to...
+So that...
+US-001
+Consumer
+Search EVs by price, range, and brand
+I can find vehicles within my budget and range needs
+US-002
+Consumer
+View a detailed vehicle page with specs and gallery
+I can make an informed purchase decision
+US-003
+Consumer
+Compare up to 4 EVs side by side
+I can clearly see differences between models
+US-004
+Consumer
+Calculate EMI for a specific model
+I can plan my finance before visiting a dealer
+US-005
+Consumer
+See available colors and variants for a model
+I know what options are available to me
+US-006
+Dealer
+Create and publish a vehicle listing
+Potential buyers can discover my inventory
+US-007
+Admin
+Review and approve/reject dealer submissions
+Only accurate listings are published
+2.3 Search & Filter Specification
+2.3.1 Search Bar
+Autocomplete suggestions: brand names, model names, body types (appears after 2 characters)
+Fuzzy search supported (e.g., "Nexon EV" returns "Tata Nexon EV")
+Recent search history (stored in localStorage, max 10 entries)
+2.3.2 Filter Panel
+Filter
+Type
+Options / Range
+Default
+Category
+Multi-select checkbox
+Car, SUV, Hatchback, Scooter, Motorcycle, E-Bike
+All
+Price Range
+Dual range slider
+INR 0 – 50,00,000 (step: 50,000)
+All
+Real-world Range
+Dual range slider
+0 – 600 km (step: 10)
+All
+Brand
+Multi-select with search
+All registered brands
+All
+Battery Capacity
+Dual range slider
+1 – 100 kWh (step: 1)
+All
+Fast Charge Time
+Single select
+<30 min, 30-60 min, 1-2 hrs, >2 hrs
+All
+Seating Capacity
+Checkbox
+2, 4, 5, 6, 7, 7+
+All
+Color
+Color swatch multi-select
+Dynamic from DB
+All
+State Subsidy
+Toggle
+Show only subsidy-eligible
+Off
+Safety Rating
+Minimum stars
+1★ to 5★
+All
+2.3.3 Sort Options
+Relevance (default for search queries)
+Price: Low to High / High to Low
+Range: High to Low
+Newest Listed
+Most Reviewed
+Top Rated
+2.4 Vehicle Detail Page Specification
+2.4.1 Page Sections (in order)
+Hero Section: Main image gallery (carousel), vehicle name, price, key badges (range, charge time, top speed)
+Quick Specs Bar: Range | Battery | Top Speed | Charging Time | Seats — sticky on scroll
+Tab Section: Overview | Specifications | Features | Colors | Variants | EMI Calculator | Reviews | Similar Models
+Dealer CTA: "Get Best Price", "Book Test Drive", "Calculate EMI" — sticky bottom bar on mobile
+Share / Wishlist: Social share buttons, Add to Wishlist, Add to Compare
+2.4.2 Specifications Tab — Required Fields
+Category
+Fields
+Battery & Range
+Battery capacity (kWh), Chemistry (LFP/NMC), ARAI range, Real-world range, Warranty (years/km)
+Performance
+Top speed (km/h), 0-100 km/h time, Motor power (kW), Motor torque (Nm), Drive type (FWD/RWD/AWD)
+Charging
+AC charging time (0-100%), DC fast charge time (10-80%), Charger type (CCS2/Type-2/GB-T), On-board charger (kW), V2L support
+Dimensions
+Length × Width × Height (mm), Wheelbase (mm), Ground clearance (mm), Boot space (litres), Kerb weight (kg)
+Safety
+NCAP rating, Airbags count, ABS, EBD, TPMS, 360-camera, Emergency brake assist
+Comfort & Tech
+Infotainment screen size, Connectivity (Android Auto/CarPlay), OTA updates, Sunroof, Climate control
+Pricing
+Ex-showroom price, Estimated on-road (configurable by city), FAME-II subsidy, State subsidy
+2.5 EMI Calculator Specification
+Inputs: Vehicle Price (auto-filled), Down Payment (slider: 0-50%), Loan Tenure (12-84 months, step 12), Interest Rate (7-20%, default 9.5%), Subsidy Applied (toggle)
+Output: Monthly EMI (INR), Total Interest Payable, Total Amount Payable, Effective Vehicle Cost after subsidy
+Formula: Standard PMT formula with pre-filled rates from HDFC, SBI, ICICI tabs
+2.6 Vehicle Comparison Specification
+Max 4 vehicles in comparison; user selects from search/listing pages via "Compare" button
+Persistent comparison bar at bottom of screen showing selected vehicles (remove with ×)
+Comparison table: Row per spec, Column per vehicle; differences highlighted in yellow
+Winner highlight: best value per row (e.g., highest range, lowest charge time) marked with green badge
+Shareable comparison URL (querystring encoded)
+3. Module 2: EV Station Finder
+3.1 Module Overview
+The station finder allows users to discover, filter, and navigate to nearby EV charging stations using an interactive map interface, similar to ChargeZone's charge locator but with broader coverage and richer data.
+3.2 User Stories
+US ID
+As a...
+I want to...
+So that...
+US-020
+EV Owner
+Find charging stations near my current location
+I can charge my vehicle without range anxiety
+US-021
+EV Owner
+Filter stations by connector type my vehicle supports
+I only see compatible stations
+US-022
+EV Owner
+See station operational status and queue length
+I can plan my journey without wasting time
+US-023
+EV Owner
+Get turn-by-turn directions to a station
+I can navigate without switching apps
+US-024
+CPO
+Add and manage my network's stations on the platform
+My stations are discoverable by all EV owners
+US-025
+EV Owner
+Report a station as unavailable or permanently closed
+Map data stays accurate for all users
+3.3 Map Interface Specification
+3.3.1 Map Controls
+Default view: User's current location (geolocation API) at zoom level 13
+Fallback: IP-based city detection if geolocation denied
+Search bar overlay: Search by city, area, landmark, or PIN code
+Radius selector: 2km, 5km, 10km, 25km, 50km, 100km
+Map type toggle: Default (road), Satellite, Traffic overlay
+Cluster markers: Stations within close proximity clustered with count bubble
+3.3.2 Station Marker States
+State
+Marker Color
+Description
+Available
+Green (●)
+At least 1 connector available and operational
+Partially Available
+Amber (●)
+Some connectors occupied, some free
+Busy / Full
+Red (●)
+All connectors currently occupied
+Unknown
+Gray (●)
+No real-time data; status unverified
+Closed / Offline
+Dark Gray (✕)
+Reported as closed or maintenance
+Featured
+Green with star (★)
+Sponsored / premium station listing
+3.3.3 Station Info Card (on marker click)
+Station name, network logo, distance from user
+Connector types with availability counts (e.g., CCS2: 2/4 available)
+Max power (kW), Tariff (INR/unit or INR/min)
+Operating hours, Amenities icons (Café ☕, Parking 🅿️, Restroom 🚻, WiFi 📶)
+User rating (stars + review count), Last verified timestamp
+Action buttons: "Get Directions" (→ Google Maps deeplink), "View Details", "Report Issue"
+3.4 Station Detail Page
+3.4.1 Required Sections
+Header: Station name, Network badge, Rating, Verified badge
+Location: Map embed, Full address, GPS coordinates, "Open in Maps" button
+Connectors table: Type | Power | Count | Status | Tariff per connector row
+Photos: User-submitted gallery (up to 20 photos)
+Amenities: Icon grid for facilities nearby
+Reviews: Star rating distribution, Latest 10 reviews with date and EV model used
+Check-in: "I'm here" button for crowd-sourced live availability
+Report section: Flag incorrect info, Report closure, Suggest edit
+3.5 Connector Types Supported
+Connector
+Standard
+Typical Power
+Vehicle Types
+Bharat AC-001
+Indian (15A)
+3.3 kW
+Two-wheelers, budget EVs
+Bharat DC-001
+Indian DC
+15 kW
+Two-wheelers, small cars (Indian standard)
+Type-2 (Mennekes)
+IEC 62196-2
+7-22 kW
+Premium EVs (Kia, BMW, Volvo)
+CCS2 (Combined)
+IEC 62196-3
+50-350 kW
+DC fast charging for cars
+CHAdeMO
+Japanese
+50-150 kW
+Nissan Leaf, Mitsubishi
+GB/T
+Chinese
+7-120 kW
+MG ZS EV, some BYD models
+Type-1 (J1772)
+SAE
+3.3-19.2 kW
+Older imports
+4. Module 3: E-Bikes Listings
+4.1 Specific Requirements
+E-bikes have distinct specifications from EVs and require a tailored listing structure.
+Field
+Description
+Required?
+Type
+Pedal Assist (EPAC), Throttle, Speed Pedelec, Cargo
+Yes
+Motor Position
+Hub-drive (front/rear) or Mid-drive
+Yes
+Motor Power (W)
+Continuous wattage output (e.g., 250W, 500W, 750W)
+Yes
+Battery (Wh)
+Watt-hour capacity
+Yes
+Estimated Range
+km on single charge (pedal assist mode)
+Yes
+Charge Time
+Hours to full from empty
+Yes
+Speed Classes
+Class 1 (<25 km/h), Class 2 (<25 throttle), Class 3 (<45 km/h)
+Yes
+Frame Material
+Aluminum, Carbon, Steel
+No
+Gears
+Number of gears / derailleur type
+No
+Display
+LCD/LED dashboard details
+No
+IP Rating
+Water resistance rating (e.g., IP65)
+No
+Weight
+Vehicle weight (kg)
+Yes
+Load Capacity
+Maximum rider + cargo weight (kg)
+Yes
+5. Module 4: Batteries & Accessories
+5.1 Battery Listings
+Field
+Description
+Type
+Replacement Pack, Portable Power Station, Auxiliary Battery
+Chemistry
+LFP, NMC, NCA, LTO
+Capacity
+kWh or Ah + voltage
+Compatible Vehicles
+Make/Model compatibility list (multi-select)
+Warranty
+Years / Cycles / Capacity guarantee (%)
+Dimensions & Weight
+Physical dimensions and weight for fitment assessment
+BMS Features
+Overcharge, overdischarge, temperature protection flags
+Seller
+Verified seller name, location, GST
+5.2 Accessories Categories & Required Fields
+Category
+Key Attributes
+Home EV Chargers
+Power (kW), Connector type, Cable length, Smart features (app, timer), Warranty
+Portable Chargers
+Output wattage, Weight, Connector types, IP rating, Vehicle compatibility
+Adapters
+Input/Output connector types, Max current (A), Certifications (BIS/CE/UL)
+Vehicle Covers
+Vehicle compatibility, Material, UV/waterproof rating, Dimensions
+Safety Gear (Helmets)
+Size range, Safety rating (ISI/DOT/ECE), Type (full/half/modular)
+Mounts & Holders
+Device compatibility, Mount type, Material, Max load
+Maintenance Kits
+Included items, Compatibility, Brand
+6. Module 5: User Account System
+6.1 Registration & Authentication Flow
+6.1.1 Mobile OTP Flow
+User enters 10-digit mobile number
+System sends 6-digit OTP via Twilio SMS (expires in 5 minutes)
+User enters OTP; max 3 attempts before 15-minute lockout
+On success: JWT issued (access: 15min, refresh: 30 days)
+First-time user prompted to complete profile (name, email, city, EV preferences)
+6.1.2 Google OAuth 2.0 Flow
+User clicks "Continue with Google"
+Redirect to Google consent screen
+On success: Profile populated from Google data; user redirected to dashboard
+6.2 User Profile Specification
+Field
+Type
+Validation
+Required?
+Full Name
+Text
+Min 2, Max 100 chars, no special chars
+Yes
+Mobile Number
+Tel
+Verified via OTP; 10-digit Indian format
+Yes
+Email
+Email
+Standard RFC 5322 format
+No
+City
+Dropdown
+From cities master list
+No
+EV Owned (make/model)
+Multi-select
+From vehicles DB
+No
+Preferred EV Type
+Radio
+Car, Scooter, Bike, All
+No
+Profile Photo
+Image
+Max 2MB, JPG/PNG only
+No
+Email Notifications
+Toggle set
+Price alerts, New launches, Reviews
+No
+6.3 Wishlist & Alerts
+User can wishlist vehicles and accessories (max 50 items per user)
+Price alert triggers email when price changes by ≥INR 5,000 or ≥2%
+Launch alert: user follows a brand; notified when new model is announced
+Station alert: user follows a station; notified when it comes online
+7. Module 6: Dealer Portal
+7.1 Dealer Registration & Verification
+Dealer submits: Business name, GST number, City, Contact details, Document upload (GST cert)
+Admin reviews and approves within 24 business hours
+On approval: Dealer gets portal access with trial plan (5 free listings, 30 days)
+7.2 Listing Management Interface
+Feature
+Specification
+Create Listing
+Multi-step form: Basic Info → Specs → Images → Pricing → Preview → Publish
+Image Upload
+Min 3, Max 20 images; JPG/PNG/WebP; max 5MB each; auto-compressed to WebP
+Bulk Upload
+Download CSV template → fill → upload → validation report → confirm publish
+Edit Listing
+Any field editable; re-triggers admin review only if price/spec changes
+Archive Listing
+Soft-delete; vehicle no longer visible; data retained 90 days
+Leads View
+Table: Date, Consumer name (masked), Phone (revealed on click), Source page, Status
+Analytics
+Charts: Daily impressions, click-through rate, lead count, avg. listing position
+8. Module 7: Admin CMS
+8.1 Admin Dashboard Sections
+Overview: Platform stats, revenue summary, new registrations, listings pending review
+Listings Management: Grid/table view with bulk actions (approve/reject/feature/archive)
+User Management: Search, filter, view profiles, suspend/unsuspend, verify dealer
+Content Management: Create/edit/schedule blog posts, guides, news articles
+Station Management: Review, approve, edit, import (CSV) charging stations
+Ads Management: Create campaigns, set budgets, view impressions/clicks/CTR, pause/resume
+Reports: Revenue, traffic, listings, conversions — CSV/Excel export
+8.2 Content Workflow
+Status
+Description
+Next Allowed States
+Draft
+Being written; not visible
+In Review, Deleted
+In Review
+Submitted for editorial approval
+Published, Draft
+Scheduled
+Approved; set for future publish date
+Published, Draft
+Published
+Live on platform
+Archived
+Archived
+No longer visible; data retained
+Published
+9. Notifications & Alerts System
+Trigger
+Channel
+Recipient
+Template Key
+User registration
+SMS + Email
+New user
+notif_welcome
+OTP request
+SMS
+User
+notif_otp
+Price drop alert
+Email + Push
+Subscribed users
+notif_price_drop
+New lead received
+Email + Dashboard
+Dealer
+notif_new_lead
+Listing approved
+Email
+Dealer
+notif_listing_live
+Listing rejected
+Email
+Dealer
+notif_listing_reject
+Dealer subscription renewal
+Email
+Dealer
+notif_renewal_due
+Station reported closed
+Email
+CPO
+notif_station_reported
+Review posted on vehicle
+Email
+Dealer (optional)
+notif_review_posted
+New EV launch alert
+Email + Push
+Brand followers
+notif_new_launch
+10. SEO Specifications
+10.1 URL Structure
+Page Type
+URL Pattern
+Example
+Category listing
+/ev-{type}s
+/ev-cars, /ev-scooters, /ev-bikes
+Brand page
+/ev-{type}s/{brand}
+/ev-cars/tata
+Model page
+/ev-{type}s/{brand}/{model}
+/ev-cars/tata/nexon-ev
+Variant page
+/ev-{type}s/{brand}/{model}/{variant}
+/ev-cars/tata/nexon-ev/long-range
+Comparison
+/compare/{slug1}-vs-{slug2}
+/compare/tata-nexon-ev-vs-mg-zs-ev
+Station detail
+/ev-stations/{city}/{slug}
+/ev-stations/bangalore/ather-grid-koramangala
+Station map
+/ev-stations/{city}
+/ev-stations/mumbai
+City EV guide
+/ev-cars-in-{city}
+/ev-cars-in-chennai
+Accessories
+/ev-accessories/{category}
+/ev-accessories/home-chargers
+10.2 Structured Data (JSON-LD)
+Vehicle pages: Vehicle schema with Model, Brand, Offers, AggregateRating
+Station pages: LocalBusiness schema with Address, GeoCoordinates, OpeningHours
+Review pages: Review schema with author, datePublished, ratingValue
+Article pages: Article schema for blogs and guides
+BreadcrumbList on all inner pages
+FAQPage schema on category and comparison pages
