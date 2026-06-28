@@ -32,7 +32,7 @@ sudo chown -R $USER:$USER /var/www/evwheelz
 git clone https://github.com/navinalbinfotech-blip/evwheels.git /var/www/evwheelz
 cd /var/www/evwheelz
 npm ci
-npm run build
+npm run check:prod
 pm2 start ecosystem.config.cjs
 pm2 save
 ```
@@ -59,6 +59,19 @@ NEXT_PUBLIC_SUPPORT_EMAIL=support@evwheelz.in
 NEXT_PUBLIC_SUPABASE_URL=https://dcshxbxsamlwwwdgymbl.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_apZhKGA_9d58BHHce9zcrg_46XYGQAa
 ```
+
+## Repeat deploy after code changes
+
+After pushing to GitHub, run on the VPS:
+
+```bash
+cd /var/www/evwheelz
+bash deployment/deploy.sh main
+```
+
+## Production checklist
+
+See `deployment/PRODUCTION_CHECKLIST.md`.
 
 ## Local push to GitHub
 
